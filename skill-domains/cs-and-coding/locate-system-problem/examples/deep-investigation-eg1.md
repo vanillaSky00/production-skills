@@ -1,3 +1,5 @@
+> Reasoning example for [deep-investigation.md](../deep-investigation.md). It predates the issue-draft output: use it for the depth of analysis, and write the final result as an issue with the [issue](../../issue/SKILL.md) skill.
+
 # BUG-014 — Dagster Backfill / gRPC Root-Cause Investigation
 
 **Incident:** 2026-10-22 (UTC) · **Dagster:** 1.13.15 · **Backfill:** `srchztzv` · **Code location:** `ichin-etl`  

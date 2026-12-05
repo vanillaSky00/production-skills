@@ -1,27 +1,22 @@
----
-name: deep-investigate-system-bug
-description: Investigate an existing BUG record or evidence-backed incident across system layers. Trace the initiating event, propagation, failure handling, and impact; use discriminating probes and controlled reproduction tests to prove or reject competing root-cause hypotheses. Produce a Mermaid-supported investigation report and regression-test plan. Use after locate-system-problem when the responsible behavior is not fully explained or multiple causal layers remain. Do not implement fixes unless explicitly requested.
----
+# Deep investigation
 
-# Deep-investigate a system bug
+Sub-skill of [locate-system-problem](SKILL.md). Use it when the depth gate marks a bug deep. Its result feeds the same issue draft as a shallow diagnosis.
 
-Turn an existing bug record into a **causal explanation supported by code, observations, and reproducible tests**. Work from the incident's observable outcome back to the initiating event, then forward through the system to verify every propagation step. A symptom can have multiple independent causes; do not collapse them into one "root cause."
+Turn the locate findings into a **causal explanation supported by code, observations, and reproducible tests**. Work from the incident's observable outcome back to the initiating event, then forward through the system to verify every propagation step. A symptom can have multiple independent causes; do not collapse them into one "root cause."
 
-This skill complements `locate-system-problem`:
-
-| Skill | Main question | Deliverable |
+| Path | Main question | Deliverable |
 | --- | --- | --- |
-| `locate-system-problem` | Where is the failure and which logic is implicated? | Initial `BUG-NNN` record |
-| `deep-investigate-system-bug` | Why did it happen, why did it propagate, and how can we prove it? | Layered investigation, probes, reproducer, evidence ledger, and test plan |
+| Shallow (locate) | Where is the failure and which logic is implicated? | Issue draft |
+| Deep (this file) | Why did it happen, why did it propagate, and how can we prove it? | The same issue draft, with a Mermaid causal flowchart |
 
 ## Input and operating rules
 
-Start with the supplied `BUG-NNN`, issue URL, or symptom. If no bug record exists, first follow `locate-system-problem` rather than inventing a record or ID. Read repository agent instructions, the bug report, linked evidence, service boundaries, deployed versions, configuration, recent diffs, and existing tests. Distinguish **incident-time deployed code** from the current worktree.
+Start with the findings from the locate step of `locate-system-problem`, plus any issue URL or clues the maintainer supplied. If you only have a symptom, run the locate step first. Read repository agent instructions, the existing findings, linked evidence, service boundaries, deployed versions, configuration, recent diffs, and existing tests. Distinguish **incident-time deployed code** from the current worktree.
 
 - **Read first, mutate later:** inspect code, logs, metrics, traces, and persisted state using read-only commands. Do not restart services, alter deployments, rerun expensive jobs, cancel queued work, or inject faults into production.
 - Run destructive, fault-injection, concurrency, network, or resource-stress experiments **only in an isolated staging/test environment** with explicit authorization. Specify rollback and cleanup.
 - Minimize sensitive data in reports; redact credentials, tokens, PII, and internal connection strings.
-- Do not silently modify the source bug record. Add a linked investigation companion unless the maintainer expressly wants an update.
+- Do not write investigation files into the repository. Keep raw evidence in a scratch directory outside it, and quote only what the issue needs.
 - Preserve all pre-existing worktree changes. Don't fabricate logs, timings, links, stack traces, test results, or upstream guarantees.
 
 ## 1. Establish the incident boundary
@@ -71,7 +66,7 @@ Definitions:
 - **Unrun probe:** exact proposed measurement/test, never presented as a result.
 - **Rejected:** contradicted by decisive evidence; explain why that evidence discriminates.
 
-Prefer original evidence artifacts: timestamps, log offsets, full exception chain, trace IDs, process identity, build SHA, and relevant configuration. Link files under `<service>/docs/testing-docs/bugs/evidence/` when appropriate. Never treat absence of logs as proof an event did not happen without verifying the logging coverage.
+Prefer original evidence artifacts: timestamps, log offsets, full exception chain, trace IDs, process identity, build SHA, and relevant configuration. Keep raw files in the scratch evidence directory. Never treat absence of logs as proof an event did not happen without verifying the logging coverage.
 
 ## 4. Generate competing hypotheses, then design discriminating tests
 
@@ -136,26 +131,22 @@ Then explicitly answer:
 
 **Stop** when each causal edge is proven or explicitly marked unknown with the cheapest next discriminating probe. Stop experimenting if tests threaten real data, produce uncontrolled resource usage, or no longer distinguish competing causes. A bounded, honest partial conclusion is better than speculative certainty.
 
-## 8. Write the investigation artifact
+## 8. Hand the result to the issue draft
 
-Create:
+Do not write a separate investigation report. Draft the issue with the [issue](../issue/SKILL.md) skill, in the same format a shallow diagnosis uses, and map the investigation into it:
 
-`<service>/docs/testing-docs/bugs/BUG-NNN-investigation.md`
+| Issue section | From the investigation |
+| --- | --- |
+| Title | Trigger and terminal symptom, named by the component that fails |
+| Describe the bug | Executive finding: mechanism, impact, expected versus actual |
+| Root cause / Likely cause | Proof ledger summary by layer, with pinned `file:line` links. `Root cause` only when every edge is Proven |
+| Causal flowchart (under the cause heading) | One Mermaid `flowchart` of the causal path from trigger to terminal state. Label edges `Proven` or `Hypothesis` |
+| Proposed fix | Protections by owner (application, configuration, upstream, infrastructure); regression acceptance criteria. Not implemented unless asked |
+| Minimum reproducible example | Mechanism repro and, if achieved, original-trigger repro, each with its control |
+| Relevant log output | Test table and verbatim errors, normalized to UTC |
+| Other/Misc. | Open hypotheses and the next probes ordered by information gain |
 
-Use the existing service conventions. Link back to `BUG-NNN-*.md`; do not replace its template with a new schema. Include:
-
-1. **Executive finding:** verified mechanism, unresolved trigger, severity/impact, evidence limits.
-2. **Incident timeline:** precise UTC times, source for each observation.
-3. **Component boundaries:** hosts/processes, network and storage interactions.
-4. **Layer matrix:** trigger, protocol, execution, interpretation, recovery, impact.
-5. **Mermaid sequence diagram:** timestamped calls and error propagation.
-6. **Mermaid branch flowchart:** conditions that choose retry/failure/cancellation.
-7. **Proof ledger and competing hypotheses:** observed/proven/hypothesis/unrun/rejected.
-8. **Investigation commands and results:** environment, safety, expected vs actual; full raw output in evidence files.
-9. **Reproduction tests:** mechanism, original trigger, end-to-end (if possible), controls, cleanup.
-10. **Conclusions by ownership:** upstream, local application, configuration, infrastructure, and unanswered questions.
-11. **Next probes ordered by information gain:** named files/functions, command or test, success/failure interpretation.
-12. **Regression acceptance criteria:** what would verify a future fix; do not implement unless asked.
+Sequence diagrams, timelines, and full ledgers are working tools; keep them in scratch unless a reader needs one to follow the issue.
 
 ### Mermaid templates (adapt to actual evidence)
 
@@ -195,5 +186,5 @@ The diagrams are illustrative; confirm specific conditions against the deployed 
 - [ ] Original-trigger and mechanism repro are not conflated.
 - [ ] Tests identify initial state, assertions, controls, cleanup, and production-safety level.
 - [ ] Mermaid diagrams reflect evidence and label uncertainty.
-- [ ] Report links to raw artifacts, source locations, and the existing BUG record.
+- [ ] The issue draft links pinned source locations and states what remains unproven.
 - [ ] No fix, deployment mutation, or production fault injection occurred without authorization.

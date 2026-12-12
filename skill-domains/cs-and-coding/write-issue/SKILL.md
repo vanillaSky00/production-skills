@@ -1,41 +1,45 @@
 ---
-name: "issue"
-description: "Use when drafting a bug issue for a repository, including the final report of locate-system-problem: write a thin, clean issue with a [TYPE][Component] title, matching the example's structure, pinned permalinks, repro, and control."
+name: write-issue
+description: Draft a thin bug issue with a [TYPE][Component] title, pinned permalinks, a repro, and a control. Use when filing a bug against a repository, even if the user only says "write this up", "open an issue", or "report this bug".
 ---
 
-# Bug issue
+# Write an issue
 
-Write the issue to `ISSUE.md`, with the title on the first line. Match the example below exactly: same headings, same order, same length and tone. Keep it thin, with no extra sections, no background, and no filler.
+Keep bug issues easy to triage. Match the example's headings, order, and tone, and drop example sections that don't apply to the repo (such as Code of Conduct). If the repo has its own issue template, use its headings and order instead; these rules still apply to the content. Keep it thin: no extra sections, background, or filler.
+
+Use [writing-clearly-and-concisely](../writing-clearly-and-concisely/SKILL.md) for the wording: active voice, concrete words, only the detail a maintainer needs.
+
+Return the title and body. File or update a remote issue only when asked, using any authorization already given. Preserve Markdown newlines when posting.
 
 ## Title
 
 Format: `[TYPE][Component] <trigger> <symptom>`
 
-- `TYPE`: `BUG`, `DOCS`, `FEATURE`, `PERF`, `QUESTION`. Use `BUG` for this skill.
-- `Component`: the part of the project that fails, named the way the repo names it (`Ingestion`, `Retriever`, `Milvus`, `API`, `Helm`). Add a second tag only if the bug crosses two components: `[BUG][Ingestion][NV-Ingest]`.
-- Body: say what triggers the bug and what goes wrong, in under 90 characters. Put identifiers in backticks. Don't say "broken", "doesn't work", or "issue with".
-- If the repo's form adds its own prefix (e.g. `[BUG]:`), keep that prefix and still add the component tag.
+- `TYPE`: `BUG` for this skill (others: `DOCS`, `FEATURE`, `PERF`, `QUESTION`).
+- `Component`: where the defect is, not where it surfaces, named the way the repo names its parts (`Ingestion`, `Retriever`, `Milvus`, `API`, `Helm`), or by module if it names none. Add a second tag only if the defect spans two separately maintained parts: `[BUG][Ingestion][NV-Ingest]`.
+- Text after the tags: the trigger and the symptom in under 90 characters, identifiers in backticks. Not "broken", "doesn't work", or "issue with".
+- Keep any prefix the repo's form adds (e.g. `[BUG]:`), and still add the component tag.
 
-Good: `[BUG][Ingestion] Custom metadata field `source` passes validation but fails with IndexError`
-Bad: `Bug with metadata upload`
+Examples:
+
+- Good: ``[BUG][Ingestion] Custom metadata field `source` passes validation but fails with `IndexError` ``
+- Bad: `Bug with metadata upload`
 
 ## Rules
 
-- Pin the version. Link code as `/blob/<tag-or-commit-SHA>/<path>#Lx-Ly`, never `main`.
-- Repro starts from a clean clone of the tag, uses the smallest input, and is copy-pasteable.
-- Include a control that changes exactly one variable and passes.
-- Quote errors, status codes, and response bodies verbatim.
-- Write "Likely cause" unless the cause is confirmed.
-- Env tables list only components on the failing path.
+- Pin the version: link code as `/blob/<tag-or-commit-SHA>/<path>#Lx` or `#Lx-Ly`, never `main`.
+- Repro: a clean clone of the pinned tag or commit, the smallest input, copy-pasteable. Add a control that changes exactly one variable and passes.
+- Report only results from a repro that actually ran; if it didn't run, say so. Quote errors, status codes, and response bodies verbatim, keeping only the lines that matter. For an intermittent bug, give the rate (e.g. 3 of 10 runs).
+- Title the cause section "Cause" once a run shows the mechanism, "Likely cause" otherwise. If the repo's template has no cause section, add it as a subheading of the first section. When the cause passes through more than one file, module, or service, add one Mermaid `flowchart` under that heading, each edge labeled `Proven` or `Hypothesis`. A cause inside one file gets no diagram.
+- Say each fact once in prose. Later sections add detail; tables, logs, and the diagram may repeat facts as evidence.
+- Env tables list only components on the failing path, as they were where the repro ran, plus any fields the repo's template asks for.
 - Never include secret values, only env var names.
-- Only tick boxes for things actually done.
-- If the repo has its own issue template, keep its headings and order, and apply these rules to the content.
-- When the cause passes through more than one step or component (always the case after a deep investigation), add one Mermaid `flowchart` under the cause heading. Label each edge `Proven` or `Hypothesis`. A single-step cause gets no diagram. Everything else in the issue stays the same.
+- Tick only boxes for things actually done.
 
 ## Example
 
 ````markdown
-[BUG][Ingestion] Custom metadata field `source` passes validation but fails with IndexError
+[BUG][Ingestion] Custom metadata field `source` passes validation but fails with `IndexError`
 
 ### Version
 
@@ -50,6 +54,13 @@ Custom `source=example` passes validation (HTTP 200), then fails ingestion with 
 #### Likely cause
 
 RAG's [CSV builder](https://github.com/NVIDIA-AI-Blueprints/rag/blob/v2.6.2/src/nvidia_rag/utils/common.py#L312-L359) overwrites its `source=<file path>` join column with custom metadata. NV-Ingest's [metadata join](https://github.com/NVIDIA/NeMo-Retriever/blob/26.3.0/client/src/nv_ingest_client/util/vdb/milvus.py#L691-L700) then indexes an empty match with `.iloc[0]`.
+
+```mermaid
+flowchart LR
+  A["Custom field source=example"] -->|Hypothesis| B["CSV builder overwrites the source join column"]
+  B -->|Hypothesis| C["Metadata join finds no rows"]
+  C -->|Proven| D[".iloc[0] raises IndexError"]
+```
 
 #### Proposed fix
 

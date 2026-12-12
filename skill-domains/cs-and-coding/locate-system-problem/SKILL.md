@@ -1,6 +1,6 @@
 ---
 name: locate-system-problem
-description: Entry point for a bug report or incident symptom in a repository-backed system. Trace the symptom to the responsible logic with evidence, decide whether a shallow diagnosis is enough or a deep investigation is needed, and draft a GitHub issue in the format of the issue skill. Do not use when the request is only to implement an already-known fix.
+description: Entry point for a bug report or incident symptom in a repository-backed system. Trace the symptom to the responsible logic with evidence, decide whether a shallow diagnosis is enough or a deep investigation is needed, and draft a GitHub issue in the format of the write-issue skill. Do not use when the request is only to implement an already-known fix.
 ---
 
 # Locate a system problem
@@ -11,7 +11,7 @@ they already have: a run ID, log line, timestamp, service name, or issue URL.
 Derive commands, paths, and competing hypotheses from the repository.
 
 Every diagnosis ends in the same deliverable: an issue draft written with the
-[issue](../issue/SKILL.md) skill. Do not write `BUG-NNN` records or
+[write-issue](../write-issue/SKILL.md) skill. Do not write `BUG-NNN` records or
 investigation files into the repository.
 
 ## Steps
@@ -25,9 +25,9 @@ investigation files into the repository.
 4. **Investigate, if deep.** Follow
    [deep-investigation.md](deep-investigation.md), starting from the step 2
    findings.
-5. **Draft the issue.** Follow the [issue](../issue/SKILL.md) skill and write
+5. **Draft the issue.** Follow the [write-issue](../write-issue/SKILL.md) skill and write
    `ISSUE.md`. Shallow and deep diagnoses use the same issue format; a deep one
-   adds the Mermaid causal flowchart the issue skill requires for multi-step
+   adds the Mermaid causal flowchart the write-issue skill requires for multi-step
    causes.
 6. **Draft a PR, only if asked.** If the maintainer asked for a fix and it was
    implemented, draft the PR with [write-pr](../write-pr/SKILL.md) and link the

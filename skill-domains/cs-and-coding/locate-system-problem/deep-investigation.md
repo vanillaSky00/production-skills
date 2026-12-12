@@ -133,7 +133,7 @@ Then explicitly answer:
 
 ## 8. Hand the result to the issue draft
 
-Do not write a separate investigation report. Draft the issue with the [issue](../issue/SKILL.md) skill, in the same format a shallow diagnosis uses, and map the investigation into it:
+Do not write a separate investigation report. Draft the issue with the [write-issue](../write-issue/SKILL.md) skill, in the same format a shallow diagnosis uses, and map the investigation into it:
 
 | Issue section | From the investigation |
 | --- | --- |
